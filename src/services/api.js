@@ -8,7 +8,7 @@ import axios from "axios";
 const api = axios.create({
   baseURL:
     (process.env.REACT_APP_API_URL ||
-      "https://justeat-backend-12345-hmbyfxggencpeta9.centralindia-01.azurewebsites.net/swagger-ui/index.html#") +
+      "https://justeat-backend-12345-hmbyfxggencpeta9.centralindia-01.azurewebsites.net") +
     "/api",
 });
 /**
