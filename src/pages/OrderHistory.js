@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import { toast } from "react-toastify";
 import api from "../services/api";
 
@@ -20,11 +20,7 @@ function OrderHistory() {
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("");
 
-  useEffect(() => {
-    fetchOrders();
-  }, []);
-
-  const applyClientFilters = (allOrders, params = {}) => {
+  const applyClientFilters = useCallback((allOrders, params = {}) => {
     const searchTerm = (params.search || "").trim().toLowerCase();
     const selectedStatus = (params.status || "").trim().toUpperCase();
 
@@ -34,25 +30,32 @@ function OrderHistory() {
       const matchesStatus = !selectedStatus || order.status === selectedStatus;
       return matchesSearch && matchesStatus;
     });
-  };
+  }, []);
 
-  const fetchOrders = async (params = {}) => {
-    setLoading(true);
-    try {
-      const { data } = await api.get("/orders/history", { params });
-      setOrders(data);
-    } catch (err) {
+  const fetchOrders = useCallback(
+    async (params = {}) => {
+      setLoading(true);
       try {
-        // Fallback path: keep order history usable even if /orders/history is unavailable.
-        const { data } = await api.get("/orders");
-        setOrders(applyClientFilters(data, params));
-      } catch {
-        toast.error("Failed to load order history.");
+        const { data } = await api.get("/orders/history", { params });
+        setOrders(data);
+      } catch (err) {
+        try {
+          // Fallback path: keep order history usable even if /orders/history is unavailable.
+          const { data } = await api.get("/orders");
+          setOrders(applyClientFilters(data, params));
+        } catch {
+          toast.error("Failed to load order history.");
+        }
+      } finally {
+        setLoading(false);
       }
-    } finally {
-      setLoading(false);
-    }
-  };
+    },
+    [applyClientFilters],
+  );
+
+  useEffect(() => {
+    fetchOrders();
+  }, [fetchOrders]);
 
   const handleSearch = (e) => {
     e.preventDefault();
