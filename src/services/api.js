@@ -6,7 +6,10 @@ import axios from "axios";
  * are set in one place.
  */
 const api = axios.create({
-  baseURL: process.env.REACT_APP_API_URL + "/api",
+  baseURL:
+    (process.env.REACT_APP_API_URL ||
+      "https://justeat-backend-12345-hmbyfxggencpeta9.centralindia-01.azurewebsites.net/swagger-ui/index.html#") +
+    "/api",
 });
 /**
  * Request interceptor — automatically attach the JWT token to every request.
